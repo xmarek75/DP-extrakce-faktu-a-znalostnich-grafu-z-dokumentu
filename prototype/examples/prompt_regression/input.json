@@ -1,0 +1,31 @@
+{
+  "dataset_id": "synthetic-prompt-regression",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {
+      "id": "news",
+      "source_file": "documents/news.txt",
+      "synthetic": true
+    },
+    {
+      "id": "letter",
+      "source_file": "documents/letter.txt",
+      "synthetic": true
+    },
+    {
+      "id": "inventory",
+      "source_file": "documents/inventory.txt",
+      "synthetic": true
+    },
+    {
+      "id": "minutes",
+      "source_file": "documents/minutes.txt",
+      "synthetic": true
+    },
+    {
+      "id": "empty",
+      "source_file": "documents/empty.txt",
+      "synthetic": true
+    }
+  ]
+}

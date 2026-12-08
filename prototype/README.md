@@ -3,15 +3,72 @@
 Prototyp podporuje automatickou lokální pipeline:
 **texty → model pro entity → model pro události → modelová revize
 → návrhy identit → validace → volitelný import do Neo4j**.
-Pro jednotlivé role lze nastavit různé modely přes Ollama.
+Pro jednotlivé role lze nastavit různé modely přes Ollama nebo OpenRouter.
 
 **[Návod k automatické pipeline](docs/automatic_pipeline.md)** popisuje spuštění,
 konfiguraci modelů, audit a omezení. Původní ruční referenční import zůstává
 k dispozici pro testování a porovnání výsledků.
 
 Modelová revize není nezávislé ověření historické pravdy. Demo dokumenty,
-osoby, majetek a události jsou **fiktivní**. Modelová volání míří výhradně
-na lokální Ollama, nikoli na cloudové API.
+osoby, majetek a události jsou **fiktivní**. Výchozí volání míří na lokální
+Ollama. Od verze **0.9.0** lze pro vybrané kroky výslovně zvolit externí
+OpenRouter; [nastavení klíče, katalogu a modelů](docs/openrouter.md).
+Na stránce **Přehled** panel **Spotřeba a limit klíče** ukazuje tokeny a zaznamenané
+API výdaje všech uložených experimentů i zbývající limit API klíče OpenRouteru.
+[Význam částek, obnovování a neúplné měření](docs/openrouter.md#přehled-spotřeby-a-kreditu).
+Od **0.10.0** nová konfigurace dovoluje 8 dokumentů souběžně s oddělenými
+limity Ollama 1 / OpenRouter 8 a automatickým čekáním při dočasném omezení
+API. [Plánování, profily a Retry-After](docs/scheduling.md).
+
+Od **0.11.0** používají všechny čtyři modelové kroky prompty **2.0.0**,
+nezávislé na žánru a jazyku ukázek. Kontext obsahuje definice potřebné pro daný
+krok; revize dostává také význam schválených vlastních vztahů.
+[Prompty, audit a použití nových výchozích instrukcí](docs/prompts.md).
+[Syntetická sada různých žánrů](examples/prompt_regression/README.md) doplňuje
+ruční kontroly.
+
+Od **0.12.0** krok událostí extrahuje také obecné vztahy a děje s rolemi:
+například příbuzenství, členství, narození, tvorbu, výrobu a přesuny.
+Neznámé typy lze zachovat strukturovaně k revizi. Nový formát používá schéma
+**1.8.0**, registr **1.3.0** a prompty **3.0.0**.
+[Obecné vztahy, události, datace a testování](docs/general_facts.md).
+
+Od **0.13.0** mají vztahy explicitní revizní kontroly významu, času a modality.
+Propojování identit využívá kontext přijatých obecných faktů, ověřuje příslušnost
+citací ke konkrétním entitám a při opakování zachovává dřívější rozhodnutí.
+[Obecná kontrola tvrzení a identity](docs/general_review_identity.md), prompty **3.1.0**.
+
+Od **0.14.0** jsou výchozí prompty **3.2.5**: kontrolují úplnost účastníků,
+směr darování, oddělení institucí od zástupců a budov, gramatické duplicity
+a použití schválených typů před odložením tvrzení do kandidátů.
+[Podrobnosti a zachování uložených konfigurací](docs/prompts.md).
+Načtenou verzi promptů uvádí také `backend.prompt_version` v `GET /api/health`.
+
+Od **0.15.0** (prompty **4.0.0**) nová extrakce nevytváří volné textové
+`candidates`. Krok událostí vrací jen `events`, `relations` a `evidence`;
+nejistota zůstává ve strukturovaných záznamech. Neznámé typy nadále vyžadují
+schválení a podmínky přijetí do grafu se nemění. Starší experimenty zůstávají
+čitelné. Auditní `candidates.json` nadále obsahuje celý výstup před revizí,
+nikoli samostatný seznam textových návrhů.
+
+Od **0.15.1** prompty **4.1.0** výslovně kontrolují i ostatní schválené vzory
+událostí a samostatné vztahy: od narození, tvorby a pohybu po povolání,
+členství, polohu, materiál či identifikátory. Převody vlastnictví už nejsou
+jedinou zdůrazněnou skupinou v pokynech pro pokrytí. [Podrobnosti](docs/prompts.md).
+
+Od **0.16.0** jeden vadný záznam po vyčerpání oprav nevyřadí celý dokument,
+pokud lze zachovat validní část. Vadné položky a jejich závislosti se oddělí
+do auditu; výsledek má stav `partial` a pokračuje do revize. Chybějící či
+nevalidní rozhodnutí revize nepotvrdí tvrzení. [Postup a hranice obnovy](docs/record_recovery.md).
+
+Od verze **0.7.0** lze vybírat z **20 typů entit** napříč tématy dokumentů.
+Nový výchozí profil je hledá všechny; typy lze zúžit v konfiguraci i ve webu.
+[Přehled kategorií, mapování a syntetická ukázka](docs/entity_types.md)
+popisuje nové schéma 1.5.0 / registr 1.2.0 a zachování starších dat.
+Od **0.8.0** je navíc volba **Other** pro doložené entity s vlastním navrženým
+typem (například časový výraz). Zapíná se ve výběru typů; návrhy používají
+schéma 1.6.0 a zůstávají kandidáty k revizi. Podrobnosti jsou v
+[přehledu typů](docs/entity_types.md#volitelné-other-vlastní-návrh-typu).
 
 ## Rychlé spuštění v připraveném workspace
 
@@ -68,6 +125,11 @@ adresáři; jiný soubor lze předat pomocí `--env-file cesta/.env` příkazům
 `import` a `query`. Existující proměnné prostředí mají přednost.
 
 ## Očekávaný výsledek
+
+Pro delší zkoušku jsou připraveny **tři další fiktivní dokumenty D004–D006**
+(přibližně 240–275 slov). Spusť `examples/input-longer.json`; manifest
+`examples/input-all.json` zahrnuje všech šest textů. Ve webu je zpřístupní
+**Načíst fiktivní ukázky**. [Popis sad a kontrolní body](examples/README.md).
 
 Referenční dataset má **25 uzlů a 37 hran**: 3 dokumenty, 6 důkazů, 6 lokálních
 osob, 3 lokální objekty, 3 tvrzené převody, 3 časová vymezení a 1 technický
@@ -164,7 +226,7 @@ existující soubor. Složka `runs/` není verzována.
 ## Ontologické mapování a zjednodušení
 
 Ruční schválený registr je v [ontology.py](src/kg_pipeline/ontology.py),
-verze `1.0.0`. Vychází z definic [CIDOC CRM 7.1.3](https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html).
+verze `1.2.0`. Vychází z definic [CIDOC CRM 7.1.3](https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html).
 Není to úplná implementace CIDOC CRM ani RDF úložiště.
 
 | Aplikační typ | Mapování |
@@ -177,8 +239,10 @@ Není to úplná implementace CIDOC CRM ani RDF úložiště.
 | `Document`, `Evidence`, `KGImport` | Vlastní aplikační pojmy v `urn:dp:` |
 | `SUPPORTED_BY`, `FOUND_IN`, `SAME_ENTITY_AS` | Vlastní aplikační vztahy v `urn:dp:` |
 
-P22 a P23 v ontologii směřují na E39 Actor; MVP podporuje jen jeho podtyp
-E21 Person. Podobně používáme P4 pouze pro převody, ačkoli oficiální doména
+P22 a P23 v ontologii směřují na E39 Actor; prototyp podporuje osoby a skupiny
+včetně organizací a rodin. P24 a P53 přijímají i registrované fyzické podtypy.
+Přehled všech kategorií a oddělených vlastních specializací je v
+[dokumentaci typů](docs/entity_types.md). Používáme P4 pouze pro převody, ačkoli oficiální doména
 je širší. Registr zachycuje lokální doménu i obor hodnot, původ, URI, verzi,
 směr a případnou symetrii/inverzi. `SAME_ENTITY_AS` se dotazuje obousměrně,
 fyzicky se ukládá jednou. Nejedná se o standardní vlastnost CIDOC CRM.
@@ -241,3 +305,49 @@ Návrhové podklady: [AGENTS.md](../AGENTS.md),
 [návrh prototypu](../knowledge_graph_prototype_design.md),
 [rozsah informací](../knowledge_graph_information_scope.md)
 a [modely a serializace](../docs/knowledge_graph_serialization.md).
+
+## Lokální webové rozhraní
+
+Nad stejnou pipeline je k dispozici **KG Explorer**: správa dokumentů, živý
+monitor se souběhem dokumentů, editor modelů a verzovaných promptů, Playground,
+znalostní graf s důkazy, lidské revize a porovnání experimentů.
+
+```bash
+# Ze složky prototype/:
+.venv/bin/python -m pip install -e '.[dev,web]'
+cd web
+npm ci
+npm run build
+cd ..
+.venv/bin/python -m kg_pipeline.web
+```
+
+Aplikace: **http://127.0.0.1:8000**. Podrobný návod pro Ubuntu, konfigurace,
+API, princip snapshotů a známá omezení jsou v
+[docs/web_application.md](docs/web_application.md).
+Dosavadní CLI příkazy a vstupy 1.0/1.1 zůstávají funkční. Volitelné typované
+vlastní vztahy používají rozšíření 1.2.0; původní extrakční scénář ho nevyžaduje.
+
+Od verze 0.4.0 pipeline podporuje i **místa (`Place`) a doloženou polohu
+fyzických objektů (CIDOC CRM P53)**. Popis rozšíření 1.3, pravidla spojování
+pojmenovaných domů a ověřený příklad jsou v
+[docs/places_and_identities.md](docs/places_and_identities.md).
+
+Od verze 0.5.0 se u revizí zobrazuje **odhad jistoty modelu v procentech**.
+Ve vizuální konfiguraci pipeline lze v detailu **Kontrola tvrzení** nastavit
+práh automatického přijetí extrakcí a v detailu **Propojení identit** samostatně
+zapnout práh pro doložené totožnosti. Nižší nebo chybějící skóre zůstává k
+ruční revizi; nové typy se nikdy neschvalují automaticky. Nový meziformát je
+1.4.0, staré otisky se nemění. Význam odhadu, konfiguraci a omezení popisuje
+[docs/confidence_review.md](docs/confidence_review.md).
+
+Od verze 0.6.0 má monitor a Playground tlačítko **Zastavit běh**. Přeruší
+čekající volání lokálního modelu i frontu, zachová hotové výsledky a audit.
+Podrobnosti a omezení importu popisuje
+[zastavení běhu](docs/web_application.md#zastavení-běhu).
+
+Stránka **Konfigurace pipeline** zobrazuje kroky dokumentu i celé kolekce
+jako propojené karty. Kliknutím otevřeš detail a příslušná nastavení modelu,
+promptu, limitů nebo přijetí. Změny více kroků uložíš jedním tlačítkem
+**Uložit novou verzi**. Podrobnosti jsou v
+[návodu k vizuální konfiguraci](docs/web_application.md#vizuální-konfigurace-pipeline).

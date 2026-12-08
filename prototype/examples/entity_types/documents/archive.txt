@@ -1,0 +1,5 @@
+FIKTIVNÍ TESTOVACÍ DOKUMENT — spravovaná sbírka, nosič, obsah a identifikátor.
+Spravovaná sbírka nazvaná Sbírka U Lípy je souborem fyzických předmětů.
+Fyzický rukopis nazvaný Kniha zápisů U Lípy byl označen signaturou RUK-17.
+Právní obsah smlouvy Dohoda o zahradě se dochoval v opisu.
+Mapa nazvaná Plán zahrad U Lípy je zde popisována pouze jako obrazový obsah, nikoli jako konkrétní fyzický exemplář.

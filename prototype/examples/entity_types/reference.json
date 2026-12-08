@@ -1,0 +1,379 @@
+{
+  "schema_version": "1.5.0",
+  "registry_version": "1.2.0",
+  "dataset_id": "synthetic-entity-types",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {
+      "id": "actors",
+      "source_file": "documents/actors.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "org1",
+          "type": "Organization",
+          "label": "rada města Dubovce",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "family1",
+          "type": "Family",
+          "label": "rodina Zelených",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "obj1",
+          "type": "Building",
+          "label": "dům U Lípy",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "place1",
+          "type": "Place",
+          "label": "Dubovec",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Jan Veselý",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Roku 1521 koupila rada města Dubovce dům U Lípy v Dubovci od rodiny Zelených."
+        },
+        {
+          "local_id": "ev2",
+          "text": "Při podpisu byl přítomen Jan Veselý."
+        }
+      ],
+      "events": [
+        {
+          "local_id": "a1",
+          "type": "Acquisition",
+          "status": "accepted",
+          "assertion": "affirmed",
+          "acquirer": "org1",
+          "former_owner": "family1",
+          "transferred_object": "obj1",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "time": {
+            "original_text": "Roku 1521",
+            "year": 1521,
+            "precision": "year",
+            "approximate": false
+          }
+        }
+      ],
+      "relations": [
+        {
+          "local_id": "loc1",
+          "relation_type": "HAS_FORMER_OR_CURRENT_LOCATION",
+          "source_entity": "obj1",
+          "target_entity": "place1",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "source_file": "documents/terms.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "group1",
+          "type": "Group",
+          "label": "skupina tří vyslanců",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "obj1",
+          "type": "HumanMadeObject",
+          "label": "truhla",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Jan Veselý",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1",
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "obj2",
+          "type": "PhysicalThing",
+          "label": "předmět A",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "occupation1",
+          "type": "Occupation",
+          "label": "kovář",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "type1",
+          "type": "Type",
+          "label": "svobodník",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "material1",
+          "type": "Material",
+          "label": "stříbro",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev4"
+          ]
+        },
+        {
+          "local_id": "currency1",
+          "type": "Currency",
+          "label": "dubovecká měna",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev4"
+          ]
+        },
+        {
+          "local_id": "unit1",
+          "type": "MeasurementUnit",
+          "label": "loket",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev4"
+          ]
+        },
+        {
+          "local_id": "language1",
+          "type": "Language",
+          "label": "čeština",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev5"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Skupina tří vyslanců přijala truhlu jako dar od Jana Veselého."
+        },
+        {
+          "local_id": "ev2",
+          "text": "Vedle truhly ležela blíže neurčená fyzická věc označená jako předmět A."
+        },
+        {
+          "local_id": "ev3",
+          "text": "V zápisu je jako povolání Jana Veselého uveden kovář a jeho právní postavení svobodník."
+        },
+        {
+          "local_id": "ev4",
+          "text": "Materiál je výslovně označen jako stříbro, měnový systém jako dubovecká měna a měrná jednotka délky jako loket."
+        },
+        {
+          "local_id": "ev5",
+          "text": "Zápis výslovně uvádí jazyk čeština."
+        }
+      ],
+      "events": [
+        {
+          "local_id": "a1",
+          "type": "Acquisition",
+          "status": "accepted",
+          "assertion": "affirmed",
+          "acquirer": "group1",
+          "former_owner": "p1",
+          "transferred_object": "obj1",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "time": null
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "source_file": "documents/archive.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "collection1",
+          "type": "Collection",
+          "label": "Sbírka U Lípy",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "obj1",
+          "type": "Manuscript",
+          "label": "Kniha zápisů U Lípy",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "identifier1",
+          "type": "Identifier",
+          "label": "RUK-17",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "legal1",
+          "type": "LegalDocument",
+          "label": "Dohoda o zahradě",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "info1",
+          "type": "InformationObject",
+          "label": "Plán zahrad U Lípy",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Spravovaná sbírka nazvaná Sbírka U Lípy je souborem fyzických předmětů."
+        },
+        {
+          "local_id": "ev2",
+          "text": "Fyzický rukopis nazvaný Kniha zápisů U Lípy byl označen signaturou RUK-17."
+        },
+        {
+          "local_id": "ev3",
+          "text": "Právní obsah smlouvy Dohoda o zahradě se dochoval v opisu."
+        },
+        {
+          "local_id": "ev4",
+          "text": "Mapa nazvaná Plán zahrad U Lípy je zde popisována pouze jako obrazový obsah, nikoli jako konkrétní fyzický exemplář."
+        }
+      ],
+      "events": []
+    },
+    {
+      "id": "land",
+      "source_file": "documents/land.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "org1",
+          "type": "Organization",
+          "label": "rada města Dubovce",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Jan Veselý",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "obj1",
+          "type": "LandParcel",
+          "label": "zahrada Za Potokem",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "place1",
+          "type": "Place",
+          "label": "Dubovec",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Roku 1522 prodala rada města Dubovce Janu Veselému zahradu Za Potokem."
+        }
+      ],
+      "events": [
+        {
+          "local_id": "a1",
+          "type": "Acquisition",
+          "status": "accepted",
+          "assertion": "affirmed",
+          "acquirer": "p1",
+          "former_owner": "org1",
+          "transferred_object": "obj1",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "time": {
+            "original_text": "Roku 1522",
+            "year": 1522,
+            "precision": "year",
+            "approximate": false
+          }
+        }
+      ]
+    }
+  ],
+  "identity_links": []
+}

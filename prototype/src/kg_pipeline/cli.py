@@ -19,10 +19,11 @@ from kg_pipeline.ontology import registry_dict
 from kg_pipeline.schema import Dataset
 from kg_pipeline.extraction.config import load_config
 from kg_pipeline.extraction.ollama import OllamaClient, OllamaError
+from kg_pipeline.extraction.providers import ProviderRouter
 from kg_pipeline.extraction.pipeline import check_inventory, run_pipeline
 from kg_pipeline.extraction.runner import write_json
 
-QUERY_NAMES = ("acquisitions", "cross_document", "provenance", "counts")
+QUERY_NAMES = ("acquisitions", "cross_document", "provenance", "counts", "events", "dated_relations")
 
 
 def emit(data: object, output: Path | None = None) -> None:
@@ -64,9 +65,9 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("name", choices=QUERY_NAMES)
         if name == "plan":
             command.add_argument("--output", type=Path)
-    doctor = subparsers.add_parser("doctor", help="Ověří lokální Ollama a modely jednotlivých rolí.")
+    doctor = subparsers.add_parser("doctor", help="Ověří vybrané poskytovatele a modely jednotlivých rolí.")
     doctor.add_argument("--config", type=Path, default=Path("pipeline.toml"))
-    run = subparsers.add_parser("run", help="Automaticky zpracuje texty několika lokálními modelovými kroky.")
+    run = subparsers.add_parser("run", help="Automaticky zpracuje texty nakonfigurovanými modelovými kroky.")
     run.add_argument("manifest", type=Path)
     run.add_argument("--config", type=Path, default=Path("pipeline.toml"))
     run.add_argument("--output", type=Path, help="Nová složka pro výstupy a audit; nesmí již existovat.")
@@ -81,17 +82,20 @@ def main(argv: list[str] | None = None) -> int:
             emit(registry_dict(), args.output)
             return 0
         if args.command == "doctor":
+            load_dotenv(args.config.parent / '.env', override=False)
             config = load_config(args.config)
-            inventory = OllamaClient(config).inventory()
+            inventory = ProviderRouter(config).inventory()
             emit({"ready": True, "server": inventory["server"], "models": check_inventory(inventory, config)})
             return 0
         if args.command == "run":
             if args.env_file and not args.env_file.is_file():
                 raise ValueError("Zadaný konfigurační soubor neexistuje.")
+            load_dotenv(args.env_file or args.config.parent / '.env', override=False)
             summary = run_pipeline(args.manifest, args.config, args.output,
                                    progress=lambda message: print(message, file=sys.stderr, flush=True))
             if args.import_graph:
-                if summary["accepted_events"] == 0:
+                if (summary["accepted_events"] == 0 and summary.get("accepted_relations", 0) == 0
+                        and summary.get("accepted_entities", 0) == 0):
                     summary["graph_import"] = {"status": "skipped_no_accepted_events"}
                 else:
                     try:

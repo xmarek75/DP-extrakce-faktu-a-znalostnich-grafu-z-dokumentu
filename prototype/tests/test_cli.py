@@ -15,7 +15,7 @@ def test_validate_and_plan_without_database(dataset_path, monkeypatch, capsys):
 
 def test_schema_and_registry_exports(capsys):
     assert main(["schema"]) == 0
-    assert json.loads(capsys.readouterr().out)["properties"]["schema_version"]["enum"] == ["1.0.0", "1.1.0"]
+    assert json.loads(capsys.readouterr().out)["properties"]["schema_version"]["enum"] == ["1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0", "1.5.0", "1.6.0", "1.7.0", "1.8.0"]
     assert main(["registry"]) == 0
     assert json.loads(capsys.readouterr().out)["crm_version"] == "7.1.3"
 
@@ -61,6 +61,21 @@ def test_run_skips_graph_if_no_events_accepted(tmp_path, monkeypatch, capsys):
     assert main(["run", "input.json", "--import"]) == 0
     assert json.loads(capsys.readouterr().out)["graph_import"]["status"] == "skipped_no_accepted_events"
     assert json.loads((tmp_path / "import.json").read_text())["status"] == "skipped_no_accepted_events"
+
+
+def test_entity_only_run_attempts_database_import(tmp_path, monkeypatch, capsys):
+    summary = {"output": str(tmp_path), "accepted_events": 0, "accepted_relations": 0, "accepted_entities": 2}
+    monkeypatch.setattr("kg_pipeline.cli.run_pipeline", lambda *args, **kwargs: summary)
+    reached = []
+
+    def settings():
+        reached.append(True)
+        raise ValueError("Testovací zastavení před připojením.")
+
+    monkeypatch.setattr("kg_pipeline.cli.connection_settings", settings)
+    assert main(["run", "input.json", "--import"]) == 1
+    assert reached == [True]
+    assert json.loads((tmp_path / "import.json").read_text())["status"] == "failed"
 
 
 def test_graph_configuration_failure_keeps_pipeline_output_audited(tmp_path, monkeypatch, capsys):

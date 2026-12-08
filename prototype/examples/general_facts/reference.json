@@ -1,0 +1,529 @@
+{
+  "schema_version": "1.8.0",
+  "registry_version": "1.3.0",
+  "dataset_id": "synthetic-general-facts",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {
+      "id": "biography",
+      "source_file": "documents/biography.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Anna",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1",
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "p2",
+          "type": "Person",
+          "label": "Marie",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "place1",
+          "type": "Place",
+          "label": "Lhota",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "org1",
+          "type": "Organization",
+          "label": "Spolek zahradníků",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Roku 1840 se ve Lhotě narodila Anna, dcera Marie.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev2",
+          "text": "Roku 1862 Anna vstoupila do Spolku zahradníků. Spolek zahradníků má členku Annu.",
+          "start": null,
+          "end": null
+        }
+      ],
+      "events": [
+        {
+          "local_id": "evt1",
+          "type": "Event",
+          "event_type": "Birth",
+          "label": "Narození Anny",
+          "participants": [
+            {
+              "entity_id": "p1",
+              "role": "person"
+            },
+            {
+              "entity_id": "p2",
+              "role": "mother"
+            },
+            {
+              "entity_id": "place1",
+              "role": "place"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1840",
+            "year": 1840,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "status": "accepted",
+          "proposed_definition": null
+        },
+        {
+          "local_id": "evt2",
+          "type": "Event",
+          "event_type": "Joining",
+          "label": "Vstup Anny do spolku",
+          "participants": [
+            {
+              "entity_id": "p1",
+              "role": "member"
+            },
+            {
+              "entity_id": "org1",
+              "role": "group"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1862",
+            "year": 1862,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "status": "accepted",
+          "proposed_definition": null
+        }
+      ],
+      "candidates": [],
+      "relations": [
+        {
+          "local_id": "rel1",
+          "relation_type": "HAS_PARENT",
+          "source_entity": "p1",
+          "target_entity": "p2",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted"
+        },
+        {
+          "local_id": "rel2",
+          "relation_type": "HAS_MEMBER",
+          "source_entity": "org1",
+          "target_entity": "p1",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "crafts",
+      "source_file": "documents/crafts.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Marie",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "p2",
+          "type": "Person",
+          "label": "Petr",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "p3",
+          "type": "Person",
+          "label": "Anna",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "work1",
+          "type": "InformationObject",
+          "label": "kronika Cesty krajem",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1"
+          ]
+        },
+        {
+          "local_id": "obj1",
+          "type": "HumanMadeObject",
+          "label": "váza Luna",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2",
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "mat1",
+          "type": "Material",
+          "label": "stříbro",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "id1",
+          "type": "Identifier",
+          "label": "V-17",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev2"
+          ]
+        },
+        {
+          "local_id": "place1",
+          "type": "Place",
+          "label": "Lhota",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        },
+        {
+          "local_id": "place2",
+          "type": "Place",
+          "label": "Borov",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev3"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Roku 1865 Marie napsala kroniku Cesty krajem.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev2",
+          "text": "Roku 1866 Petr vyrobil stříbrnou vázu Luna. Váza Luna nese identifikační označení V-17.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev3",
+          "text": "Roku 1867 Anna převezla vázu Luna ze Lhoty do Borova.",
+          "start": null,
+          "end": null
+        }
+      ],
+      "events": [
+        {
+          "local_id": "evt1",
+          "type": "Event",
+          "event_type": "Creation",
+          "label": "Napsání kroniky",
+          "participants": [
+            {
+              "entity_id": "p1",
+              "role": "creator"
+            },
+            {
+              "entity_id": "work1",
+              "role": "work"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1865",
+            "year": 1865,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "status": "accepted",
+          "proposed_definition": null
+        },
+        {
+          "local_id": "evt2",
+          "type": "Event",
+          "event_type": "Production",
+          "label": "Výroba vázy",
+          "participants": [
+            {
+              "entity_id": "p2",
+              "role": "creator"
+            },
+            {
+              "entity_id": "obj1",
+              "role": "product"
+            },
+            {
+              "entity_id": "mat1",
+              "role": "material"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1866",
+            "year": 1866,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "status": "accepted",
+          "proposed_definition": null
+        },
+        {
+          "local_id": "evt3",
+          "type": "Event",
+          "event_type": "Move",
+          "label": "Přeprava vázy",
+          "participants": [
+            {
+              "entity_id": "p3",
+              "role": "agent"
+            },
+            {
+              "entity_id": "obj1",
+              "role": "object"
+            },
+            {
+              "entity_id": "place1",
+              "role": "origin"
+            },
+            {
+              "entity_id": "place2",
+              "role": "destination"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1867",
+            "year": 1867,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev3"
+          ],
+          "status": "accepted",
+          "proposed_definition": null
+        }
+      ],
+      "candidates": [],
+      "relations": [
+        {
+          "local_id": "rel1",
+          "relation_type": "CONSISTS_OF_MATERIAL",
+          "source_entity": "obj1",
+          "target_entity": "mat1",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted"
+        },
+        {
+          "local_id": "rel2",
+          "relation_type": "HAS_IDENTIFIER",
+          "source_entity": "obj1",
+          "target_entity": "id1",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "relations",
+      "source_file": "documents/relations.txt",
+      "synthetic": true,
+      "entities": [
+        {
+          "local_id": "p1",
+          "type": "Person",
+          "label": "Petr",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1",
+            "ev2",
+            "ev3",
+            "ev4"
+          ]
+        },
+        {
+          "local_id": "p2",
+          "type": "Person",
+          "label": "Anna",
+          "status": "accepted",
+          "evidence_ids": [
+            "ev1",
+            "ev2",
+            "ev3",
+            "ev4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "local_id": "ev1",
+          "text": "Roku 1868 byl Petr manželem Anny.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev2",
+          "text": "Roku 1870 byl Petr manželem Anny.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev3",
+          "text": "Roku 1871 Petr pečoval o Annu.",
+          "start": null,
+          "end": null
+        },
+        {
+          "local_id": "ev4",
+          "text": "Roku 1872 se Petr zavázal podporovat Annu.",
+          "start": null,
+          "end": null
+        }
+      ],
+      "events": [
+        {
+          "local_id": "evt1",
+          "type": "Event",
+          "event_type": "SupportCommitment",
+          "label": "Příslib podpory",
+          "participants": [
+            {
+              "entity_id": "p1",
+              "role": "promisor"
+            },
+            {
+              "entity_id": "p2",
+              "role": "beneficiary"
+            }
+          ],
+          "time": {
+            "original_text": "Roku 1872",
+            "year": 1872,
+            "precision": "year",
+            "approximate": false
+          },
+          "assertion": "affirmed",
+          "evidence_ids": [
+            "ev4"
+          ],
+          "status": "requires_review",
+          "proposed_definition": "Výslovný závazek jedné osoby podporovat druhou."
+        }
+      ],
+      "candidates": [],
+      "relations": [
+        {
+          "local_id": "rel1",
+          "relation_type": "SPOUSE_OF",
+          "source_entity": "p1",
+          "target_entity": "p2",
+          "evidence_ids": [
+            "ev1"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted",
+          "time": {
+            "original_text": "Roku 1868",
+            "year": 1868,
+            "precision": "year",
+            "approximate": false
+          }
+        },
+        {
+          "local_id": "rel2",
+          "relation_type": "SPOUSE_OF",
+          "source_entity": "p1",
+          "target_entity": "p2",
+          "evidence_ids": [
+            "ev2"
+          ],
+          "assertion": "affirmed",
+          "status": "accepted",
+          "time": {
+            "original_text": "Roku 1870",
+            "year": 1870,
+            "precision": "year",
+            "approximate": false
+          }
+        },
+        {
+          "local_id": "rel3",
+          "relation_type": "CARES_FOR",
+          "source_entity": "p1",
+          "target_entity": "p2",
+          "evidence_ids": [
+            "ev3"
+          ],
+          "assertion": "affirmed",
+          "status": "requires_review",
+          "time": {
+            "original_text": "Roku 1871",
+            "year": 1871,
+            "precision": "year",
+            "approximate": false
+          },
+          "proposed_definition": "Osoba výslovně pečuje o druhou osobu; nevypovídá o zaměstnání ani příbuzenství."
+        }
+      ]
+    }
+  ],
+  "identity_links": [],
+  "provenance": null
+}

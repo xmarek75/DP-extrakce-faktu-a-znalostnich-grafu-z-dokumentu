@@ -32,7 +32,7 @@ def test_every_edge_has_approved_semantics(plan):
 
 def test_proposals_do_not_modify_registry_or_graph(plan, loaded):
     assert loaded.dataset.documents[2].candidates[0].proposed_type == "FRIEND_OF"
-    assert "FRIEND_OF" not in RELATION_TYPES
+    assert RELATION_TYPES["FRIEND_OF"].origin == "custom"  # Registrace typu sama nepřijímá starý kandidát.
     assert not any(e.type == "FRIEND_OF" for e in plan.edges)
     assert len([n for n in plan.nodes if n.label == "Acquisition"]) == 3
 

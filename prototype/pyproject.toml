@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kg-pipeline-prototype"
-version = "0.2.3"
+version = "0.16.0"
 description = "Ověřitelný prototyp znalostního grafu z historicky stylizovaných dokumentů"
 requires-python = ">=3.11"
 dependencies = [
@@ -15,6 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "python-multipart>=0.0.20,<1", "httpx>=0.28,<1"]
 
 [project.scripts]
 kg-pipeline = "kg_pipeline.cli:main"

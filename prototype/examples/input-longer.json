@@ -1,0 +1,9 @@
+{
+  "dataset_id": "synthetic-longer",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {"id": "doc_004", "source_file": "documents/doc_004.txt", "synthetic": true},
+    {"id": "doc_005", "source_file": "documents/doc_005.txt", "synthetic": true},
+    {"id": "doc_006", "source_file": "documents/doc_006.txt", "synthetic": true}
+  ]
+}

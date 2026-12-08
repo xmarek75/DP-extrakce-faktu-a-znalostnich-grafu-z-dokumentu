@@ -1,4 +1,5 @@
-MATCH (event:KGNode:Acquisition {import_id: $import_id})
+MATCH (event:KGNode {import_id: $import_id})
+WHERE event:Acquisition OR event:Event OR event:RelationAssertion
 MATCH (event)-[:SUPPORTED_BY]->(evidence:Evidence)-[:FOUND_IN]->(doc:Document)
 RETURN event.local_id AS event, doc.local_id AS document,
        doc.source_file AS source_file, doc.synthetic AS synthetic,

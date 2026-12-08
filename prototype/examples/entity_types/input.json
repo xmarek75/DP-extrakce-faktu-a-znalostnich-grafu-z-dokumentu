@@ -1,0 +1,26 @@
+{
+  "dataset_id": "synthetic-entity-types",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {
+      "id": "actors",
+      "source_file": "documents/actors.txt",
+      "synthetic": true
+    },
+    {
+      "id": "terms",
+      "source_file": "documents/terms.txt",
+      "synthetic": true
+    },
+    {
+      "id": "archive",
+      "source_file": "documents/archive.txt",
+      "synthetic": true
+    },
+    {
+      "id": "land",
+      "source_file": "documents/land.txt",
+      "synthetic": true
+    }
+  ]
+}

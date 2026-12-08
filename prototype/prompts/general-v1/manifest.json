@@ -1,0 +1,29 @@
+{
+  "profile_id": "general-v1",
+  "profile_version": "1.0.0",
+  "application_schema": "1.8.0",
+  "registry_version": "1.3.0",
+  "source": "Uživatelem dodaný obecný návrh čtyř promptů; upravené kontrakty aplikace.",
+  "source_sha256": "f18151a13f425ccd01b7045a6c22fc9d18dc44dc502ee1cc2afc9c7795026345",
+  "files": {
+    "entities": {
+      "path": "entities.txt",
+      "sha256": "d2066e0b095eac6935813d83529f5e87eb81c3ed6054280796b4b75adf174b4e"
+    },
+    "events": {
+      "path": "events.txt",
+      "sha256": "a9b268ba446c00b0caedca8db7186ef2e12bcd61ea5c0687c835ecb0fb9c3a07"
+    },
+    "review": {
+      "path": "review.txt",
+      "sha256": "d1c3704bb44787bfdf2f226a0033e278a27403d562a318608d86f7b7a4a27d2e"
+    },
+    "identity": {
+      "path": "identity.txt",
+      "sha256": "d4a25d4ac2f6e22009d9bdf52057440e460c9821dc567224af3c79d3b7a5e83a"
+    }
+  },
+  "base_configuration": "Prompty 4.1.0 – všechny události a vztahy",
+  "configuration_export": "../../examples/configs/general-prompts-v1.toml",
+  "configuration_export_sha256": "36cc2168fd19f09653ccdbcb57c4dc126dc7ed048ba3742108f5db596f208f22"
+}

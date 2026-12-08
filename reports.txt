@@ -29,3 +29,21 @@ Pracuji na:
 - Vyhodnocení, zda pro plánované zpracování historických dokumentů použít existující ontologii CIDOC CRM,
   vlastní zjednodušený model inspirovaný CIDOC CRM, nebo jednodušší reprezentaci faktů.
   Důležitými kritérii jsou zejména propojení informací mezi dokumenty, zachování zdrojů tvrzení a složitost implementace.
+
+Report 3
+
+- Navrhl jsem cílový znalostní graf, jeho strukturu a způsob uložení v Neo4j.
+- Definoval jsem základní entity, události a vztahy s využitím vybraných pojmů CIDOC CRM.
+- Navrhl jsem postup tvorby grafu z dokumentů přes strukturovaný JSON a validaci.
+- Implementoval jsem prototyp pipeline s lokálními jazykovými modely a importem do grafové databáze.
+- Vytvořil jsem webovou aplikaci pro konfiguraci, sledování zpracování a prohlížení grafu.
+- Prototyp jsem testoval na fiktivních dokumentech a řešil chyby extrakce a propojování entit.
+
+Report 4
+
+- Pokračuji v ladění webové aplikace a úpravách jednotlivých kroků extrakční pipeline.
+- Řeším výběr jazykových modelů, jejich nastavení a úpravy promptů pro extrakci entit a událostí.
+- Opravuji chyby ve strukturovaných výstupech, odkazech na textové důkazy a propojování entit mezi dokumenty.
+- Zpřesňuji validaci dat a převod přijatých informací do znalostního grafu.
+- Vylepšuji uživatelské rozhraní, řízení běhů a možnosti kontroly mezivýsledků.
+- Průběžně testuji jednotlivé části řešení a řeším spolehlivost celého procesu tvorby grafu.

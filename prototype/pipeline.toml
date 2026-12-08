@@ -3,15 +3,34 @@
 base_url = "http://127.0.0.1:11434"
 timeout_seconds = 300
 max_attempts = 2
+max_concurrent_documents = 8
+max_concurrent_llm_requests = 8
+provider_limits = { ollama = 1, openrouter = 8 }
+retry_base_delay_seconds = 1.0
+retry_max_delay_seconds = 30.0
 max_document_chars = 8000
 max_identity_context_chars = 18000
-# Automatické přijetí až po modelové revizi A deterministických kontrolách.
-# "manual" ponechá všechny extrakce k lidské revizi.
-acceptance = "model_review"
+# Podporovaný výstup revize + odhad modelu alespoň 90 % + povinné kontroly.
+# Chybějící skóre zůstává k revizi. Skóre není kalibrovaná pravděpodobnost.
+# "manual" ponechá vše k revizi; "model_review" je původní režim bez prahu.
+acceptance = "confidence_threshold"
+confidence_threshold_percent = 90
+# Identity od 70 %: výslovný odkaz/identifikátor a přijaté entity jsou stále nutné.
+# Nastavení bez tohoto klíče zachovává ruční revizi identit.
+identity_confidence_threshold_percent = 70
 
 [models.entities]
 model = "qwen2.5:3b"
+# Výchozí profil hledá všech 20 kategorií. Pro užší experiment vyber podmnožinu.
+# Přidáním "Other" povolíš kandidátní entity s vlastním navrženým názvem typu.
+entity_types = [
+  "Person", "PhysicalThing", "Place", "Group", "Organization", "Family",
+  "Building", "LandParcel", "HumanMadeObject", "Collection", "Manuscript",
+  "InformationObject", "LegalDocument", "Occupation", "Type", "Material",
+  "Language", "Currency", "MeasurementUnit", "Identifier",
+]
 
+# Obecné vztahy a události s rolemi; schéma 1.8.0, prompty 3.1.0.
 [models.events]
 model = "qwen2.5:3b"
 

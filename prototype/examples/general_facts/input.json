@@ -1,0 +1,21 @@
+{
+  "dataset_id": "synthetic-general-facts",
+  "dataset_version": "1.0.0",
+  "documents": [
+    {
+      "id": "biography",
+      "source_file": "documents/biography.txt",
+      "synthetic": true
+    },
+    {
+      "id": "crafts",
+      "source_file": "documents/crafts.txt",
+      "synthetic": true
+    },
+    {
+      "id": "relations",
+      "source_file": "documents/relations.txt",
+      "synthetic": true
+    }
+  ]
+}

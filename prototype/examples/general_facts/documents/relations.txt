@@ -1,0 +1,5 @@
+FIKTIVNÍ TESTOVACÍ DOKUMENT — relations
+Roku 1868 byl Petr manželem Anny.
+Roku 1870 byl Petr manželem Anny.
+Roku 1871 Petr pečoval o Annu.
+Roku 1872 se Petr zavázal podporovat Annu.

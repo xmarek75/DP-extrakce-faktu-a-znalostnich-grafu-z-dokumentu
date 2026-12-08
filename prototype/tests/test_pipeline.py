@@ -1,6 +1,7 @@
 """Testy orchestrace s náhradou modelu; aplikace referenční JSON nečte."""
 
 import json
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -18,7 +19,7 @@ from kg_pipeline.schema import Document
 @pytest.fixture
 def pipeline_config(tmp_path):
     path = tmp_path / "pipeline.toml"
-    path.write_text('max_attempts = 2\n' + "\n".join(
+    path.write_text('max_attempts = 2\nmax_concurrent_documents = 1\nmax_concurrent_llm_requests = 1\n' + "\n".join(
         f'[models.{role}]\nmodel = "{role}-model:local"\n'
         for role in ("entities", "events", "review", "identity")
     ), encoding="utf-8")
@@ -45,6 +46,11 @@ class FakeBackend:
         if role == "identity":
             content = {"proposals": [{key: value for key, value in link.items()
                                       if key not in {"status", "reviewed_by"}} for link in self.links]}
+            content = json.loads(json.dumps(content))
+            aliases = {Path(doc['source_file']).stem: doc['document_id'] for doc in context['documents']}
+            for proposal in content['proposals']:
+                for ref in [proposal['left'], proposal['right'], *proposal['evidence']]:
+                    ref['document_id'] = aliases.get(ref['document_id'], ref['document_id'])
         else:
             doc_id = context.get("document_id") or context["extraction"]["id"]
             doc = self.docs[doc_id]
@@ -53,7 +59,7 @@ class FakeBackend:
                                         for entity in doc["entities"]], "evidence": doc["evidence"]}
             elif role == "events":
                 content = {"events": [{key: value for key, value in event.items() if key != "status"}
-                                      for event in doc["events"]], "evidence": [], "candidates": doc.get("candidates", [])}
+                                      for event in doc["events"]], "evidence": []}
             else:
                 content = {"entities": [{"local_id": entity["local_id"], "decision": "supported", "reason": "Doloženo citací."}
                                         for entity in doc["entities"]],
@@ -85,7 +91,7 @@ def test_complete_pipeline_uses_four_configured_models_and_original_texts(datase
     loaded = load_dataset(output / "dataset.json")
     assert all(link.status == "requires_review" and link.reviewed_by is None for link in loaded.dataset.identity_links)
     assert loaded.dataset.documents[2].events[0].time.approximate is True
-    assert len(loaded.dataset.documents[2].candidates) == 2
+    assert all(not doc.candidates for doc in loaded.dataset.documents)
     plan = build_plan(loaded)
     assert not any(edge.type in {"SAME_ENTITY_AS", "FRIEND_OF"} for edge in plan.edges)
     marker = next(node for node in plan.nodes if node.label == "KGImport")
@@ -146,8 +152,16 @@ def test_shortened_but_literal_quote_is_not_accepted(dataset_path, raw_dataset, 
                 data["evidence"] = [{"local_id": "partial", "text": body}]
         return data
 
-    with pytest.raises(StageFailure, match="celý povolený zdrojový úsek"):
-        run_pipeline(dataset_path.parent / "input.json", pipeline_config, tmp_path / "run", FakeBackend(raw_dataset, mutate))
+    root = tmp_path / 'run'
+    if stage == 'entities':
+        with pytest.raises(StageFailure, match="celý povolený zdrojový úsek"):
+            run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, FakeBackend(raw_dataset, mutate))
+    else:
+        summary = run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, FakeBackend(raw_dataset, mutate))
+        assert summary['documents'] == 3 and summary['discarded_records'] == 3
+        loaded = load_dataset(root / 'dataset.json')
+        assert all(q.local_id != 'partial' for d in loaded.dataset.documents for q in d.evidence)
+        assert summary['accepted_events'] == 3  # Původní úplné citace z kroku entit zůstávají platné.
 
 
 def test_quote_repair_keeps_approximate_source_wording(dataset_path, raw_dataset, pipeline_config, tmp_path):
@@ -194,8 +208,19 @@ def test_model_cannot_bypass_validation(dataset_path, raw_dataset, pipeline_conf
         if failure == "incomplete_review" and role == "review":
             data["entities"] = []
         return data
-    with pytest.raises(StageFailure):
-        run_pipeline(dataset_path.parent / "input.json", pipeline_config, tmp_path / "run", FakeBackend(raw_dataset, mutate))
+    root = tmp_path / 'run'
+    if failure == 'self_acceptance':
+        # Po vyřazení osoby nemůže starý mock identity propojit původní ID.
+        with pytest.raises(StageFailure):
+            run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, FakeBackend(raw_dataset, mutate))
+        return
+    summary = run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, FakeBackend(raw_dataset, mutate))
+    assert summary['documents'] == 3 and summary['discarded_records'] > 0
+    loaded = load_dataset(root / 'dataset.json')
+    assert not any(e.status == 'accepted' for d in loaded.dataset.documents for e in d.events)
+    assert not any(q.text == 'Pozměněná citace.' for d in loaded.dataset.documents for q in d.evidence)
+    if failure == 'incomplete_review':
+        assert not any(e.status == 'accepted' for d in loaded.dataset.documents for e in d.entities)
 
 
 def test_repair_can_succeed_and_keeps_both_attempts(dataset_path, raw_dataset, pipeline_config, tmp_path):
@@ -229,15 +254,19 @@ def test_missing_original_time_is_repaired_with_previous_response(dataset_path, 
     assert "original_text" not in previous["events"][0]["time"]
     assert "original_text" in retry["messages"][-1]["content"]
     validation = json.loads((tmp_path / "run/stages/doc_001/events/attempt-1.validation.json").read_text())
-    assert validation["errors"][0]["path"] == ["events", 0, "time", "original_text"]
+    path = validation["errors"][0]["path"]
+    assert path[:2] == ["events", 0] and path[-2:] == ["time", "original_text"]
+    assert "ExtractedAcquisition" in path[2]
 
 
 def test_incomplete_year_rejected_at_the_missing_field(raw_dataset):
     event = {key: value for key, value in raw_dataset["documents"][0]["events"][0].items() if key != "status"}
     event["time"] = {"precision": "year", "year": 1521, "approximate": False}
     with pytest.raises(ValidationError) as exc:
-        EventExtraction.model_validate({"events": [event], "evidence": [], "candidates": []})
-    assert exc.value.errors()[0]["loc"] == ("events", 0, "time", "original_text")
+        EventExtraction.model_validate({"events": [event], "evidence": []})
+    location = exc.value.errors()[0]["loc"]
+    assert location[:2] == ("events", 0) and location[-2:] == ("time", "original_text")
+    assert "ExtractedAcquisition" in location[2]
 
 
 def test_transport_failure_retries_the_same_prompt(dataset_path, raw_dataset, pipeline_config, tmp_path):
@@ -306,7 +335,7 @@ def test_uncertain_time_remains_supported_without_an_invented_year(raw_dataset):
     assert dating.year is None and dating.original_text == "tehdy"
     event = {key: value for key, value in raw_dataset["documents"][0]["events"][0].items() if key != "status"}
     event["time"] = None
-    assert EventExtraction.model_validate({"events": [event], "evidence": [], "candidates": []}).events[0].time is None
+    assert EventExtraction.model_validate({"events": [event], "evidence": []}).events[0].time is None
 
 
 def test_manual_policy_never_auto_accepts(dataset_path, raw_dataset, pipeline_config, tmp_path):
@@ -355,7 +384,18 @@ def test_identity_limit_is_explicit_and_does_not_truncate(dataset_path, raw_data
     output = tmp_path / "run"
     run_pipeline(dataset_path.parent / "input.json", pipeline_config, output, backend)
     assert len(backend.requests) == 9
-    assert json.loads((output / "run.json").read_text())["identity_status"] == "deferred_context_limit"
+    audit = json.loads((output / "run.json").read_text())
+    assert audit["identity_status"] == "deferred_context_limit"
+    assert audit["status"] == "partial"
+    assert audit["summary"]["failed_documents"] == {}
+    assert audit["summary"]["identity_proposals"] == 0
+    task = json.loads((output / "tasks/collection/identity.json").read_text())
+    assert task["status"] == "requires_review"
+    assert task["context_chars"] > task["context_limit_chars"] == 1
+    assert str(task["context_chars"]) in task["reason"]
+    assert "nebylo spuštěno" in task["reason"]
+    assert "started_at" not in task
+    assert (output / "graph-plan.json").exists()
 
 
 def test_long_document_stops_before_model_calls(dataset_path, raw_dataset, pipeline_config, tmp_path):
@@ -392,26 +432,72 @@ def test_missing_model_is_actionable(pipeline_config):
         check_inventory({"models": []}, load_config(pipeline_config))
 
 
-def test_ollama_http_protocol(pipeline_config):
+def test_ollama_http_protocol(pipeline_config, monkeypatch):
     client = OllamaClient(load_config(pipeline_config))
     requests = []
 
+    class Socket:
+        def dup(self): return self
+        def settimeout(self, value): assert value == 300
+        def close(self): pass
+        def shutdown(self, how): pass
+
     class Response:
-        def __enter__(self):
-            return self
-        def __exit__(self, *args):
-            pass
-        def read(self):
-            return b'{"done":true,"message":{"content":"{}"}}'
+        status = 200
+        def read(self): return b'{"done":true,"message":{"content":"{}"}}'
 
-    class Opener:
-        def open(self, request, timeout):
-            requests.append(request)
-            assert timeout == 300
-            return Response()
+    class Connection:
+        def __init__(self, host, port, timeout):
+            assert (host, port, timeout) == ('127.0.0.1', 11434, 3)
+            self.sock = None
+        def connect(self): self.sock = Socket()
+        def request(self, method, path, body, headers):
+            requests.append((method, path, json.loads(body)))
+        def getresponse(self): return Response()
+        def close(self): pass
 
-    client.opener = Opener()
+    monkeypatch.setattr('kg_pipeline.extraction.ollama.HTTPConnection', Connection)
     payload = {"model": "entities-model:local", "format": {"type": "object"}, "stream": False}
     assert client.chat(payload)["done"] is True
-    assert requests[0].full_url == "http://127.0.0.1:11434/api/chat"
-    assert json.loads(requests[0].data) == payload
+    assert requests == [('POST', '/api/chat', payload)]
+
+
+def test_same_party_extraction_requests_repair_before_review(dataset_path, raw_dataset, pipeline_config, tmp_path):
+    broken = False
+
+    def mutate(role, data, call):
+        nonlocal broken
+        if role == 'events' and call == 5 and not broken:
+            broken = True
+            data['events'][0]['acquirer'] = data['events'][0]['former_owner']
+        return data
+
+    backend = FakeBackend(raw_dataset, mutate)
+    root = tmp_path / 'role-repair'
+    result = run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, backend)
+    assert result['accepted_events'] == 3
+    attempts = [r for r in backend.requests if r['model'] == 'events-model:local'
+                and json.loads(r['messages'][1]['content'])['document_id'] == 'doc_002']
+    assert len(attempts) == 2
+    assert 'acquirer a former_owner mají stejné ID' in attempts[1]['messages'][-1]['content']
+    document = load_dataset(root / 'dataset.json').dataset.documents[1]
+    assert document.events[0].acquirer == 'p2' and document.events[0].former_owner == 'p1'
+    audit = json.loads((root / 'stages/doc_002/events/attempt-1.validation.json').read_text())
+    assert audit['status'] == 'invalid'
+
+
+def test_unrepaired_same_party_keeps_raw_output_without_publishing_event(dataset_path, raw_dataset, pipeline_config, tmp_path):
+    def mutate(role, data, call):
+        if role == 'events':
+            data['events'][0]['acquirer'] = data['events'][0]['former_owner']
+        return data
+
+    root = tmp_path / 'unrepaired'
+    summary = run_pipeline(dataset_path.parent / 'input.json', pipeline_config, root, FakeBackend(raw_dataset, mutate))
+    assert summary['documents'] == 3 and summary['accepted_events'] == 0
+    assert summary['discarded_records'] >= 3
+    loaded = load_dataset(root / 'dataset.json')
+    assert all(not doc.events for doc in loaded.dataset.documents)
+    report = json.loads((root / 'stages/doc_001/events/attempt-2.recovery.json').read_text())
+    assert 'stejné ID' in report['quarantined'][0]['errors'][0]['message']
+    assert report['quarantined'][0]['raw']['acquirer'] == report['quarantined'][0]['raw']['former_owner']
